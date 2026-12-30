@@ -25,11 +25,20 @@ export function Header() {
     return () => window.removeEventListener("keydown", esc);
   }, [menu]);
 
+  // Already on the home page: scroll up to the top. Anywhere else: the link goes home as usual.
+  function goHome(e: React.MouseEvent) {
+    setMenu(false);
+    if (path !== "/" || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    window.history.replaceState(null, "", "/");
+    window.scrollTo({ top: 0 });
+  }
+
   const dark = solid || menu || path !== "/";
   return (
     <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${dark ? "bg-obsidian" : ""}`}>
       <div className="wrap flex h-[4.5rem] items-center justify-between gap-4">
-        <Link href="/" onClick={() => setMenu(false)} aria-label="D’s Cutz, home">
+        <Link href="/" onClick={goHome} aria-label="D’s Cutz, back to top of home page">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/wordmark.svg" alt="" width={97} height={56} className="h-14 w-auto" />
         </Link>
