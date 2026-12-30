@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { shippingCents } from "@/lib/env";
-import { findProduct, MAX_QTY } from "@/lib/products";
+import { findLine, MAX_QTY } from "@/lib/products";
 import { site } from "@/lib/site";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -14,10 +14,10 @@ export async function POST(req: Request) {
   // Only the product and quantity come from the browser. Prices always come from lib/products.ts.
   const lines = [];
   for (const item of body.items) {
-    const product = findProduct(String(item?.slug));
+    const line = findLine(String(item?.key));
     const qty = item?.qty;
-    if (!product || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) return bad("Something in your cart is no longer available. Remove it and try again.");
-    lines.push({ product, qty: qty as number });
+    if (!line || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) return bad("Something in your cart is no longer available. Remove it and try again.");
+    lines.push({ product: line.product, label: line.label, size: line.size, qty: qty as number });
   }
 
   const ship = body.method === "ship";
@@ -31,13 +31,13 @@ export async function POST(req: Request) {
   try {
     const session = await new Stripe(key).checkout.sessions.create({
       mode: "payment",
-      line_items: lines.map(({ product, qty }) => ({
+      line_items: lines.map(({ product, label, size, qty }) => ({
         quantity: qty,
         price_data: {
           currency: "usd",
           unit_amount: product.price,
           tax_behavior: "exclusive",
-          product_data: { name: product.name, images: origin.startsWith("https") ? [origin + product.image] : undefined, metadata: { slug: product.slug } },
+          product_data: { name: label, images: origin.startsWith("https") ? [origin + product.image] : undefined, metadata: { slug: product.slug, ...(size && { size }) } },
         },
       })),
       phone_number_collection: { enabled: true },
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
         : { custom_text: { submit: { message: `Pickup at ${site.street}, ${site.city}, ${site.state}. We’ll contact you when it’s ready.` } } }),
       ...(process.env.STRIPE_AUTOMATIC_TAX === "true" && { automatic_tax: { enabled: true } }),
       metadata: { method: ship ? "ship" : "pickup" },
-      payment_intent_data: { description: `D’s Cutz shop order, ${ship ? "ship" : "PICKUP"}: ${lines.map((l) => `${l.qty} x ${l.product.name}`).join("; ")}`.slice(0, 900) },
+      payment_intent_data: { description: `D’s Cutz shop order, ${ship ? "ship" : "PICKUP"}: ${lines.map((l) => `${l.qty} x ${l.label}`).join("; ")}`.slice(0, 900) },
       success_url: `${origin}/shop/thanks?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/shop`,
     });

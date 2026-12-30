@@ -13,7 +13,7 @@ npm run build
 | What | File |
 | --- | --- |
 | Phone, hours, booking link, services, prices, barbers, reviews, gallery | `lib/site.ts` |
-| Caps and beard oil, prices (in cents) | `lib/products.ts` |
+| All shop items, sizes and prices (in cents) | `lib/products.ts` |
 | Photos, logo, video | `public/img`, `public/video` |
 | Colors and fonts | `app/globals.css` |
 

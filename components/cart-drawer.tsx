@@ -38,7 +38,7 @@ export function CartDrawer({ live, shipping }: { live: boolean; shipping: number
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ method, items: lines.map((l) => ({ slug: l.product.slug, qty: l.qty })) }),
+        body: JSON.stringify({ method, items: lines.map((l) => ({ key: l.key, qty: l.qty })) }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error);
@@ -67,25 +67,25 @@ export function CartDrawer({ live, shipping }: { live: boolean; shipping: number
 
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-start justify-center gap-5 px-6">
-            <p>Nothing in here yet. Caps and beard oil are in the shop.</p>
+            <p>Nothing in here yet. Caps, beard oil and grooming products are in the shop.</p>
             <Link href="/shop" onClick={() => setOpen(false)} className="btn btn-silver">Go to the shop</Link>
           </div>
         ) : (
           <>
             <ul className="flex-1 divide-y divide-gunmetal overflow-y-auto px-6">
-              {lines.map(({ product, qty }) => (
-                <li key={product.slug} className="flex gap-4 py-5">
+              {lines.map(({ key, label, product, qty }) => (
+                <li key={key} className="flex gap-4 py-5">
                   <div className="relative size-24 shrink-0 bg-silver">
                     <Image src={product.image} alt="" fill sizes="96px" className={product.kind === "cap" ? "on-silver object-contain p-1.5" : "object-cover"} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-3">
-                      <p className="font-semibold leading-snug">{product.name}</p>
+                      <p className="font-semibold leading-snug">{label}</p>
                       <p className="tabular-nums">{money(product.price * qty)}</p>
                     </div>
                     <div className="mt-3 flex items-center justify-between">
-                      <Qty value={qty} label={product.name} onChange={(n) => setQty(product.slug, n)} />
-                      <button type="button" className="link min-h-11 text-sm text-silver" onClick={() => setQty(product.slug, 0)} aria-label={`Remove ${product.name}`}>Remove</button>
+                      <Qty value={qty} label={label} onChange={(n) => setQty(key, n)} />
+                      <button type="button" className="link min-h-11 text-sm text-silver" onClick={() => setQty(key, 0)} aria-label={`Remove ${label}`}>Remove</button>
                     </div>
                   </div>
                 </li>

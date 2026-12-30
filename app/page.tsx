@@ -104,8 +104,8 @@ export default function Home() {
         <div className="wrap grid items-center gap-8 py-16 md:grid-cols-[1fr_1.4fr] md:py-20">
           <div>
             <h2 id="shop-title" className="h-section">Elevate your everyday grooming</h2>
-            <p className="mt-5 max-w-sm">Embroidered caps at {money(caps[0].price)} and our nine-oil beard oil at {money(oil.price)}.</p>
-            <Link href="/shop" className="btn mt-6 bg-obsidian text-chrome hover:bg-charcoal">Shop caps and beard oil</Link>
+            <p className="mt-5 max-w-sm">Embroidered caps at {money(caps[0].price)} and our nine-oil beard oil at {money(oil.price)}, plus shave cream, pomade and face masks.</p>
+            <Link href="/shop" className="btn mt-6 bg-obsidian text-chrome hover:bg-charcoal">Visit the shop</Link>
           </div>
           <Link href="/shop" className="grid grid-cols-3 items-center" aria-label="Shop D’s Cutz caps">
             {caps.map((c) => <Image key={c.slug} src={c.image} width={c.w} height={c.h} alt={c.alt} sizes="(min-width:768px) 16rem, 33vw" className="on-silver h-auto w-full" />)}

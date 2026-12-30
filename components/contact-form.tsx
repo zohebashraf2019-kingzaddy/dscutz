@@ -42,7 +42,7 @@ export function ContactForm() {
       <div>
         <label htmlFor="c-topic" className="mb-1 block">What’s it about?</label>
         <select id="c-topic" name="topic" className="field">
-          <option>Appointments</option><option>After-hours haircut</option><option>Caps or beard oil</option><option>Something else</option>
+          <option>Appointments</option><option>After-hours haircut</option><option>Shop order or product</option><option>Something else</option>
         </select>
       </div>
       <div className="sm:col-span-2">
