@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #080808;
+  --color-charcoal: #1c1c1c;
+  --color-gunmetal: #454545;
+  --color-steel: #8c8c8c;
+  --color-steel-lit: #a6a6a6; /* steel gray lifted so small text passes contrast on charcoal */
+  --color-silver: #c0c0c0;
+  --color-chrome: #f5f5f5;
+  --font-display: "Rozha One", "Bodoni 72", Georgia, serif;
+  --font-sans: "Saira Variable", "Saira", system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; background: var(--color-obsidian); }
+  body { @apply bg-obsidian text-chrome font-sans antialiased; font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-chrome); outline-offset: 3px; }
+  ::selection { background: var(--color-silver); color: var(--color-obsidian); }
+  dialog { color: inherit; max-width: none; max-height: none; }
+}
+
+@layer components {
+  .wrap { width: min(100% - 2.5rem, 80rem); margin-inline: auto; }
+  .h-section { font-size: clamp(2.5rem, 6vw, 4.75rem); }
+  .btn { @apply inline-flex items-center justify-center gap-2 px-6 min-h-12 font-semibold transition-colors text-center; }
+  .btn-silver { @apply bg-silver text-obsidian hover:bg-chrome; }
+  .btn-line { @apply border border-silver/60 text-chrome hover:border-chrome hover:bg-chrome/10; }
+  .btn:disabled { @apply opacity-60 cursor-not-allowed; }
+  .link { @apply underline decoration-steel underline-offset-4 hover:decoration-chrome; }
+  .field { @apply w-full bg-obsidian border border-gunmetal px-4 min-h-12 text-chrome focus:border-silver; }
+
+  /* The light strip that runs along the shop's baseboards */
+  .strip { height: 3px; background: #fff; box-shadow: 0 0 14px 2px rgb(255 255 255 / .75), 0 0 70px 14px rgb(255 255 255 / .28); }
+
+  /* The shop's grey wall, lit from the strip below, with a painted texture */
+  .wall {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 60% at 50% 108%, #8c8c8c 0%, transparent 70%),
+      linear-gradient(#2c2c2c, #454545 45%, #555);
+  }
+  /* Product photos have white backgrounds; multiply sits them on the silver panel */
+  .on-silver { mix-blend-mode: multiply; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
